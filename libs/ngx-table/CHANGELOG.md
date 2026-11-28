@@ -4,6 +4,35 @@ All notable changes to `@ithouse-bd/ngx-table` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] — 2026-11-29
+
+Patch release: the 1.1.0 tarball on npm was built before the fixes below, so they ship here.
+
+### Fixed
+
+- **The cell copy button ignored the first click.** It was `pointer-events: none` until hover,
+  so a click landed on the row and opened the row instead of copying. It is now clickable while
+  invisible, and stays visible on touch devices (`@media (hover: none)`).
+- **Copy failed silently where `navigator.clipboard` is unavailable** (plain http, some
+  iframes, denied permission) and still showed a ✓. Writes now fall back to a hidden
+  textarea + `execCommand('copy')`, and the ✓ only appears when the text really reached the
+  clipboard.
+- **Unpin did nothing on a column declared with `sticky: 'start' | 'end'`.** `pinned` now
+  stores an explicit `null` for unpinned columns and `pinOf()` respects it, so the declared
+  sticky can be turned off. `TablePresetState.pinned` is `Record<string, TablePin | null>`.
+- **A saved view stayed "active" after the layout changed.** Pinning, hiding, resizing,
+  reordering or changing density now clears the highlight and `activeView`, so the Views menu
+  never claims the table still matches a view it no longer matches.
+- **A preset was only restored on the first change detection**, so a `storageKey` bound later
+  (`[storageKey]="'table-' + userId"`) never restored the saved layout. The restore is now
+  keyed to the current `storageKey`.
+
+### Changed
+
+- `DOCUMENTATION.md` now states exactly what a named view stores (`hidden`, `order`, `widths`,
+  `pinned`, `density` — not sort, filters, page or selection) and that views need a
+  `storageKey` to survive a reload.
+
 ## [1.1.0] — 2026-11-26
 
 ### Added
@@ -65,23 +94,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
   single toggle, and `setDensity(density)` sets it explicitly.
 - Compact density now tokenises row/header heights (`--ith-table-row-height`,
   `--ith-table-head-height`) so sticky offsets and the minimum height stay correct.
-- **Copying a cell needed two clicks.** The copy button was `pointer-events: none` until its
-  cell was hovered, so a click that arrived in the same frame as the pointer move landed on the
-  cell instead: nothing was copied and `rowClick` fired (navigating away in apps with
-  `rowClickable`). The button is now clickable while it is still hidden.
-- **Copy failed silently outside a secure context.** `navigator.clipboard` does not exist on a
-  plain-HTTP origin (intranet, LAN address) and can be blocked by permissions or a sandboxed
-  iframe; the write was dropped and the check icon was shown anyway. Copy now falls back to a
-  hidden textarea + `execCommand('copy')` and only shows the check when the write succeeded.
-- **Unpin did nothing on a column that declares `sticky`.** Removing the runtime pin fell back
-  to `column.sticky`, so the column re-pinned itself. An explicit unpin is now stored as
-  `pinned[key] = null` (visible in `TablePresetState`).
-- **A saved view stayed "active" after the layout changed.** Pinning, hiding, resizing,
-  reordering or changing density now clears the highlight and `activeView`, so the menu never
-  claims the table still matches a view it no longer matches.
-- **A preset was only read on the first change detection.** When `storageKey` was bound later
-  (for example `[storageKey]="'table-' + userId"`), the saved layout was never restored. The
-  restore is now keyed to the current `storageKey`.
+- Cell copy, clipboard fallback, explicit unpin, the Views highlight and the `storageKey`
+  restore landed after 1.1.0 was built; see 1.1.1 above.
 
 ## [1.0.0] — 2026-11-24
 
