@@ -65,6 +65,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
   single toggle, and `setDensity(density)` sets it explicitly.
 - Compact density now tokenises row/header heights (`--ith-table-row-height`,
   `--ith-table-head-height`) so sticky offsets and the minimum height stay correct.
+- **Copying a cell needed two clicks.** The copy button was `pointer-events: none` until its
+  cell was hovered, so a click that arrived in the same frame as the pointer move landed on the
+  cell instead: nothing was copied and `rowClick` fired (navigating away in apps with
+  `rowClickable`). The button is now clickable while it is still hidden.
+- **Copy failed silently outside a secure context.** `navigator.clipboard` does not exist on a
+  plain-HTTP origin (intranet, LAN address) and can be blocked by permissions or a sandboxed
+  iframe; the write was dropped and the check icon was shown anyway. Copy now falls back to a
+  hidden textarea + `execCommand('copy')` and only shows the check when the write succeeded.
+- **Unpin did nothing on a column that declares `sticky`.** Removing the runtime pin fell back
+  to `column.sticky`, so the column re-pinned itself. An explicit unpin is now stored as
+  `pinned[key] = null` (visible in `TablePresetState`).
+- **A saved view stayed "active" after the layout changed.** Pinning, hiding, resizing,
+  reordering or changing density now clears the highlight and `activeView`, so the menu never
+  claims the table still matches a view it no longer matches.
+- **A preset was only read on the first change detection.** When `storageKey` was bound later
+  (for example `[storageKey]="'table-' + userId"`), the saved layout was never restored. The
+  restore is now keyed to the current `storageKey`.
 
 ## [1.0.0] — 2026-11-24
 

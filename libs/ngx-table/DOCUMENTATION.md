@@ -509,7 +509,14 @@ Replaces the default summary **only**; pagination controls stay. Context adds `p
 
 The Views menu lists saved layouts ("Compact view", "Finance view" …), lets the user save the
 current layout under a name, apply one with a click and delete one with `×`. Views live in the
-same `storageKey` entry, and the active view stays highlighted.
+same `storageKey` entry, and the applied view stays highlighted until the layout is changed by
+hand (pin, hide, resize, reorder or density) — then the table no longer matches it and the
+highlight is dropped.
+
+A view stores the **layout only**: `hidden`, `order`, `widths`, `pinned` and `density`. Sort,
+search, filters, page and the selection are not part of a view; persist those yourself if a
+"saved report" needs them. Without a `storageKey` the views live in memory and are lost on
+reload.
 
 ### Filter chips
 

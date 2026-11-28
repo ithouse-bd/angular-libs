@@ -145,8 +145,11 @@ export interface TablePresetState {
   order: string[];
   /** Runtime widths in px, keyed by column key. */
   widths: Record<string, number>;
-  /** Runtime pinning, keyed by column key. */
-  pinned: Record<string, TablePin>;
+  /**
+   * Runtime pinning, keyed by column key. `null` is a deliberate unpin: it overrides
+   * a `sticky` declared on the column so the header menu can unpin it again.
+   */
+  pinned: Record<string, TablePin | null>;
 }
 
 /** Declarative row action button rendered in the actions column. */

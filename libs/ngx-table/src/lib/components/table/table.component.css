@@ -821,6 +821,20 @@
   }
 }
 
+/* Touch devices have no hover, so hover-only affordances (copy button, column menu)
+   would never become visible — keep them faintly visible at rest instead. */
+@media (hover: none) {
+  .ith-table-copy,
+  .ith-table-th-menu {
+    opacity: 0.55;
+  }
+
+  .ith-table-copy:active,
+  .ith-table-th-menu:active {
+    opacity: 1;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Toolbar actions: column picker + density                            */
 /* ------------------------------------------------------------------ */
@@ -1237,7 +1251,9 @@ thead .ith-table-sticky-end {
   color: var(--_muted);
   cursor: pointer;
   opacity: 0;
-  pointer-events: none;
+  /* Stays clickable while invisible: a click that arrives before the hover style is
+     applied (move + click in one frame) would otherwise land on the cell and fire
+     `rowClick` instead of copying. */
   transition: opacity 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
@@ -1248,9 +1264,9 @@ thead .ith-table-sticky-end {
 
 .ith-table-td:hover .ith-table-copy,
 .ith-table-td:focus-within .ith-table-copy,
+.ith-table-copy:focus-visible,
 .ith-table-copy.is-copied {
   opacity: 1;
-  pointer-events: auto;
 }
 
 .ith-table-copy:hover {

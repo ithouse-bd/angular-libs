@@ -360,8 +360,11 @@ export class TableComponent<T = any> {
   private readonly columnOrder = signal<string[]>([]);
   /** Runtime widths in px, keyed by column key. */
   private readonly columnWidths = signal<Record<string, number>>({});
-  /** Runtime pinning, keyed by column key. */
-  private readonly pinnedKeys = signal<Record<string, TablePin>>({});
+  /**
+   * Runtime pinning, keyed by column key. A `null` value records an explicit unpin so
+   * a column that declares `sticky` in its definition can still be unpinned at runtime.
+   */
+  private readonly pinnedKeys = signal<Record<string, TablePin | null>>({});
   /** Measured header widths, used to offset stacked sticky columns. */
   private readonly measuredWidths = signal<Record<string, number>>({});
   /** Saved named views. */
@@ -399,7 +402,8 @@ export class TableComponent<T = any> {
   private resizing: { key: string; startX: number; startWidth: number } | null = null;
   private copyTimer?: ReturnType<typeof setTimeout>;
   private measureHandle?: ReturnType<typeof requestAnimationFrame>;
-  private presetLoaded = false;
+  /** `storageKey` whose preset was already loaded (or `''` when none is used). */
+  private presetKey: string | null = null;
 
   readonly skeletonIndexes = computed(() =>
     Array.from({ length: Math.max(0, this.skeletonRows()) }, (_, index) => index),
@@ -411,14 +415,15 @@ export class TableComponent<T = any> {
     // still empty until the host has bound it.
     effect(() => {
       const key = this.storageKey();
-      const state = this.state();
+      void this.state();
       void this.views();
       void this.activeView();
       untracked(() => {
-        if (!this.presetLoaded) {
-          this.presetLoaded = true;
-          if (!key) return;
-          const stored = this.readPreset(key);
+        // Load once per storage key. Keying the restore (instead of a one-shot flag) also
+        // covers a `storageKey` that is only bound after the first change detection.
+        if (key !== this.presetKey) {
+          this.presetKey = key;
+          const stored = key ? this.readPreset(key) : null;
           if (stored) {
             this.views.set(stored.views ?? {});
             this.activeView.set(stored.activeView ?? null);
@@ -1031,7 +1036,10 @@ export class TableComponent<T = any> {
 
   /** Runtime pin, falling back to the declared `column.sticky`. */
   pinOf(column: TableColumn<T>): TablePin | null {
-    return this.pinnedKeys()[column.key] ?? column.sticky ?? null;
+    const pinned = this.pinnedKeys();
+    // `in` (not `??`) so a stored `null` really unpins a column that declares `sticky`.
+    if (column.key in pinned) return pinned[column.key];
+    return column.sticky ?? null;
   }
 
   stickyClassFor(column: TableColumn<T>): string {
@@ -1274,8 +1282,17 @@ export class TableComponent<T = any> {
   }
 
   private emitColumns(): void {
+    this.markViewDirty();
     this.columnsChange.emit(this.visibleColumns().map((column) => column.key));
     this.columnStateChange.emit(this.state());
+  }
+
+  /**
+   * A manual layout change (pin, hide, resize, reorder, density) means the table no longer
+   * matches the view that was applied last, so drop its highlight instead of lying about it.
+   */
+  private markViewDirty(): void {
+    if (this.activeView() !== null) this.activeView.set(null);
   }
 
   toggleColumnPicker(event?: Event): void {
@@ -1312,6 +1329,7 @@ export class TableComponent<T = any> {
   setDensity(density: TableDensity): void {
     if (this.density() === density) return;
     this.density.set(density);
+    this.markViewDirty();
     this.densityChange.emit(density);
   }
 
@@ -1378,10 +1396,9 @@ export class TableComponent<T = any> {
   }
 
   pinColumn(key: string, pin: TablePin | null): void {
-    const next = { ...this.pinnedKeys() };
-    if (pin) next[key] = pin;
-    else delete next[key];
-    this.pinnedKeys.set(next);
+    // A `null` entry is kept on purpose: it remembers that the user unpinned a column
+    // whose definition declares `sticky`, instead of silently falling back to it.
+    this.pinnedKeys.set({ ...this.pinnedKeys(), [key]: pin });
     this.emitColumns();
   }
 
@@ -1413,6 +1430,7 @@ export class TableComponent<T = any> {
     this.resizing = null;
     document.body.style.userSelect = '';
     this.scheduleMeasure();
+    this.markViewDirty();
     this.columnStateChange.emit(this.state());
   }
 
@@ -1621,9 +1639,11 @@ export class TableComponent<T = any> {
     const view = this.views()[name];
     if (!view) return;
     this.applyState(view);
-    this.activeView.set(name);
     this.viewsOpen.set(false);
+    // Emit first: `emitColumns()` clears the previous highlight, so the applied view is
+    // marked active afterwards.
     this.emitColumns();
+    this.activeView.set(name);
   }
 
   saveView(): void {
@@ -1660,13 +1680,55 @@ export class TableComponent<T = any> {
   /* Internals                                                        */
   /* ---------------------------------------------------------------- */
 
+  /**
+   * Copy `value` and show the check icon only when the browser really took it.
+   */
   private copyText(value: string, key: string): void {
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(value).catch(() => undefined);
+    void this.writeClipboard(value).then((copied) => {
+      if (!copied) return;
+      this.copiedCell.set(key);
+      if (this.copyTimer) clearTimeout(this.copyTimer);
+      this.copyTimer = setTimeout(() => this.copiedCell.set(null), 1400);
+    });
+  }
+
+  /**
+   * The async Clipboard API only exists in a secure context (https / localhost) and can
+   * still be blocked by permissions or a sandboxed iframe. Plain-HTTP intranets get no
+   * `navigator.clipboard` at all, so fall back to a hidden textarea + `execCommand`.
+   */
+  private writeClipboard(value: string): Promise<boolean> {
+    const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+    if (clipboard?.writeText) {
+      return clipboard.writeText(value).then(
+        () => true,
+        () => this.legacyCopy(value),
+      );
     }
-    this.copiedCell.set(key);
-    if (this.copyTimer) clearTimeout(this.copyTimer);
-    this.copyTimer = setTimeout(() => this.copiedCell.set(null), 1400);
+    return Promise.resolve(this.legacyCopy(value));
+  }
+
+  /** Deprecated but the only synchronous copy available outside a secure context. */
+  private legacyCopy(value: string): boolean {
+    if (typeof document === 'undefined' || typeof document.execCommand !== 'function') return false;
+    const area = document.createElement('textarea');
+    area.value = value;
+    area.setAttribute('readonly', '');
+    area.setAttribute('aria-hidden', 'true');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0, value.length);
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    }
+    document.body.removeChild(area);
+    return copied;
   }
 
   /** Screen position for a menu anchored to `anchor`, kept inside the viewport. */
