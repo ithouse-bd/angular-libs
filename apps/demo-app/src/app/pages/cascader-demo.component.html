@@ -56,6 +56,17 @@
 </section>
 
 <section class="mb-5">
-  <h2 class="mb-3">Source code</h2>
-  <app-source-viewer [files]="sourceFiles"></app-source-viewer>
+  <h2 class="mb-3">Code for this example</h2>
+  <div class="row g-4">
+    <div class="col-12 col-lg-6">
+      <h4 class="h6">Delivery area (lazy + search + edit)</h4>
+      <details open class="mb-2"><summary class="fw-semibold">TypeScript</summary><pre class="demo-code"><code>{{ areaTs }}</code></pre></details>
+      <details class="mb-2"><summary class="fw-semibold">HTML</summary><pre class="demo-code"><code>{{ areaHtml }}</code></pre></details>
+    </div>
+    <div class="col-12 col-lg-6">
+      <h4 class="h6">Product category (static tree)</h4>
+      <details open class="mb-2"><summary class="fw-semibold">TypeScript</summary><pre class="demo-code"><code>{{ categoryTs }}</code></pre></details>
+      <details class="mb-2"><summary class="fw-semibold">HTML</summary><pre class="demo-code"><code>{{ categoryHtml }}</code></pre></details>
+    </div>
+  </div>
 </section>
