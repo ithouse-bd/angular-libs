@@ -5,6 +5,7 @@ import {
   CascaderOption,
   CascaderSearchResult,
 } from '@ithouse-bd/ngx-dropdown';
+import { SourceViewerComponent } from '../source-viewer.component';
 
 /** Flatten a cascader tree into `parentValue -> children`, like an address API index. */
 function buildAreaIndex(tree: CascaderOption[]): Record<string, CascaderOption[]> {
@@ -61,10 +62,15 @@ function findAreaPath(tree: CascaderOption[], value: any): CascaderOption[] {
 @Component({
   selector: 'app-cascader-demo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CascaderComponent],
+  imports: [CascaderComponent, SourceViewerComponent],
   templateUrl: './cascader-demo.component.html',
 })
 export class CascaderDemoComponent {
+  private static readonly BASE = 'https://raw.githubusercontent.com/ithouse-bd/angular-libs/main/apps/demo-app/src/app/pages';
+  readonly sourceFiles = [
+    { label: 'cascader-demo.component.ts', url: `${CascaderDemoComponent.BASE}/cascader-demo.component.ts` },
+    { label: 'cascader-demo.component.html', url: `${CascaderDemoComponent.BASE}/cascader-demo.component.html` },
+  ];
   readonly areas: CascaderOption[] = [
     {
       value: 'barishal',

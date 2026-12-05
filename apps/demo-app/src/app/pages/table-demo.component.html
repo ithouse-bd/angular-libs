@@ -1,6 +1,8 @@
 <section class="mb-5">
   <h2 class="mb-3">Data Table — client side</h2>
-  <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+  <div class="row g-3">
+    <div class="col-12 col-xl-7">
+      <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
     <p class="text-muted small mb-0">
       Sort from a header, open the header <strong>⋮</strong> menu to pin / fit / hide, drag a
       header to reorder and its edge to resize, expand a row with the chevron. Arrow keys move
@@ -101,6 +103,21 @@
       Last action — <strong>{{ lastAction }}</strong>
     }
   </p>
+    </div>
+    <div class="col-12 col-xl-5">
+      <div class="demo-code-panel">
+        <h3 class="h6 mb-2">How this page uses the library</h3>
+        <p class="text-muted small mb-2">
+          Minimal setup that reproduces the client-side table. Full source:
+          <a href="https://github.com/ithouse-bd/angular-libs/blob/main/apps/demo-app/src/app/pages/table-demo.component.ts"
+             target="_blank" rel="noopener">.ts</a> and
+          <a href="https://github.com/ithouse-bd/angular-libs/blob/main/apps/demo-app/src/app/pages/table-demo.component.html"
+             target="_blank" rel="noopener">.html</a>.
+        </p>
+        <app-source-viewer [files]="tableFiles"></app-source-viewer>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section class="mb-5">
@@ -111,32 +128,48 @@
     select filter, so only the matching roles are fetched back.
   </p>
 
-  <ith-table
-    title="User Directory"
-    ariaLabel="User directory"
-    countSuffix="users"
-    mode="server"
-    [data]="serverRows()"
-    [columns]="serverColumns"
-    [total]="serverTotal()"
-    [loading]="serverLoading()"
-    [search]="serverSearch()"
-    [sort]="serverSort()"
-    [page]="serverPage()"
-    [pageSize]="serverPageSize()"
-    [pageSizeOptions]="[5, 10, 25]"
-    selectionMode="multi"
-    [showFilters]="true"
-    actionsHeader="Open"
-    (searchChange)="onServerSearch($event)"
-    (sortChange)="onServerSort($event)"
-    (pageChange)="onServerPage($event)"
-    (pageSizeChange)="onServerPageSize($event)"
-    (filterChange)="onServerFilters($event)">
-    <ng-template ithTableRowActions let-row>
-      <button type="button" class="btn btn-sm btn-outline-primary" (click)="onUserAction(row)">
-        Open {{ row.id }}
-      </button>
-    </ng-template>
-  </ith-table>
+  <div class="row g-4 align-items-start">
+    <div class="col-12 col-xl-7">
+      <ith-table
+        title="User Directory"
+        ariaLabel="User directory"
+        countSuffix="users"
+        mode="server"
+        [data]="serverRows()"
+        [columns]="serverColumns"
+        [total]="serverTotal()"
+        [loading]="serverLoading()"
+        [search]="serverSearch()"
+        [sort]="serverSort()"
+        [page]="serverPage()"
+        [pageSize]="serverPageSize()"
+        [pageSizeOptions]="[5, 10, 25]"
+        selectionMode="multi"
+        [showFilters]="true"
+        actionsHeader="Open"
+        (searchChange)="onServerSearch($event)"
+        (sortChange)="onServerSort($event)"
+        (pageChange)="onServerPage($event)"
+        (pageSizeChange)="onServerPageSize($event)"
+        (filterChange)="onServerFilters($event)">
+        <ng-template ithTableRowActions let-row>
+          <button type="button" class="btn btn-sm btn-outline-primary" (click)="onUserAction(row)">
+            Open {{ row.id }}
+          </button>
+        </ng-template>
+      </ith-table>
+    </div>
+
+    <div class="col-12 col-xl-5">
+      <div class="demo-code-panel">
+        <h3 class="h6 mb-2">Full code for this example</h3>
+        <p class="small text-secondary mb-2">
+          Same component file (<code>table-demo.component.ts</code>) — server-mode section uses
+          <code>mode="server"</code> with signals and event handlers.
+        </p>
+        <app-source-viewer [files]="tableFiles"></app-source-viewer>
+      </div>
+    </div>
+  </div>
 </section>
+
