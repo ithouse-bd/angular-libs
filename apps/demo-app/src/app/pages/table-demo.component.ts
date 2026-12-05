@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
-import { SourceViewerComponent } from '../source-viewer.component';
-import type { SourceFile } from '../source-viewer.component';
+import { clientTs, clientHtml, serverTs, serverHtml } from './table-demo.code';
 import {
   TableActionEvent,
   TableCellCopyEvent,
@@ -101,7 +100,6 @@ const ALL_USERS: ServerUser[] = Array.from({ length: 47 }, (_, index) => {
     TableRowActionsDirective,
     TableRowDetailDirective,
     TableRowMenuDirective,
-    SourceViewerComponent,
   ],
   templateUrl: './table-demo.component.html',
   styleUrls: ['./table-demo.component.css'],
@@ -177,12 +175,11 @@ export class TableDemoComponent implements OnInit {
   pageSize = 10;
   studentFilters = true;
 
-  /* Source files shown beside the example */
-  private static readonly BASE = 'https://raw.githubusercontent.com/ithouse-bd/angular-libs/main/apps/demo-app/src/app/pages';
-  readonly tableFiles = [
-    { label: 'table-demo.component.ts', url: `${TableDemoComponent.BASE}/table-demo.component.ts` },
-    { label: 'table-demo.component.html', url: `${TableDemoComponent.BASE}/table-demo.component.html` },
-  ];
+  /* Per-section code shown beside each example */
+  readonly clientTs = clientTs;
+  readonly clientHtml = clientHtml;
+  readonly serverTs = serverTs;
+  readonly serverHtml = serverHtml;
 
   /* Server-mode table */
 

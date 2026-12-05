@@ -106,15 +106,15 @@
     </div>
     <div class="col-12 col-xl-5">
       <div class="demo-code-panel">
-        <h3 class="h6 mb-2">How this page uses the library</h3>
-        <p class="text-muted small mb-2">
-          Minimal setup that reproduces the client-side table. Full source:
-          <a href="https://github.com/ithouse-bd/angular-libs/blob/main/apps/demo-app/src/app/pages/table-demo.component.ts"
-             target="_blank" rel="noopener">.ts</a> and
-          <a href="https://github.com/ithouse-bd/angular-libs/blob/main/apps/demo-app/src/app/pages/table-demo.component.html"
-             target="_blank" rel="noopener">.html</a>.
-        </p>
-        <app-source-viewer [files]="tableFiles"></app-source-viewer>
+        <h3 class="h6 mb-2">Code for this example (client side)</h3>
+        <details open class="mb-2">
+          <summary class="fw-semibold">Component (TypeScript)</summary>
+          <pre class="demo-code"><code>{{ clientTs }}</code></pre>
+        </details>
+        <details class="mb-2">
+          <summary class="fw-semibold">Template (HTML)</summary>
+          <pre class="demo-code"><code>{{ clientHtml }}</code></pre>
+        </details>
       </div>
     </div>
   </div>
@@ -162,12 +162,15 @@
 
     <div class="col-12 col-xl-5">
       <div class="demo-code-panel">
-        <h3 class="h6 mb-2">Full code for this example</h3>
-        <p class="small text-secondary mb-2">
-          Same component file (<code>table-demo.component.ts</code>) — server-mode section uses
-          <code>mode="server"</code> with signals and event handlers.
-        </p>
-        <app-source-viewer [files]="tableFiles"></app-source-viewer>
+        <h3 class="h6 mb-2">Code for this example (server mode)</h3>
+        <details open class="mb-2">
+          <summary class="fw-semibold">Component (TypeScript)</summary>
+          <pre class="demo-code"><code>{{ serverTs }}</code></pre>
+        </details>
+        <details class="mb-2">
+          <summary class="fw-semibold">Template (HTML)</summary>
+          <pre class="demo-code"><code>{{ serverHtml }}</code></pre>
+        </details>
       </div>
     </div>
   </div>
